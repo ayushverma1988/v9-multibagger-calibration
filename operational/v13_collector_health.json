@@ -1,24 +1,24 @@
 {
-  "checked_at_utc": "2026-12-02T15:57:17.217Z",
-  "workflow_run": 46898026829,
+  "checked_at_utc": "2026-12-03T20:27:36.206Z",
+  "workflow_run": 47173246780,
   "job_state": "success",
   "attempt_phase": "COMPLETED",
   "result_is_from_this_run": true,
   "previous_completed_source_asof": null,
   "previous_completed_market_rows": null,
-  "source_asof": "2026-12-02",
+  "source_asof": "2026-12-03",
   "mode": "PAPER_RESEARCH",
   "accuracy_approved": false,
   "errors": 0,
-  "market_rows": 1442,
-  "public_universe_rows": 3222,
-  "financial_errors": 3991,
-  "financial_complete_rows": 676,
-  "financial_quality_pass_rows": 247,
-  "financial_known_failure_rows": 814,
+  "market_rows": 325,
+  "public_universe_rows": 3223,
+  "financial_errors": 4000,
+  "financial_complete_rows": 219,
+  "financial_quality_pass_rows": 107,
+  "financial_known_failure_rows": 173,
   "available_financial_research": {
     "policy": "V13_AVAILABLE_FINANCIALS_SECTOR_AWARE_RSI_GT70_20261103",
-    "rows": 1442,
+    "rows": 325,
     "RSI_rule": "strict >70; simple rolling 14 sessions",
     "rsi_strictly_greater_than": 70,
     "price_band": null,
@@ -27,41 +27,38 @@
     "annual_CFO_PAT_minimum": 0.35,
     "supplementary_financial_catalyst_valuation_inputs_optional": true,
     "tiers": {
-      "OBSERVED_CURRENT_FINANCIAL_WEAKNESS": 399,
-      "AVAILABLE_CURRENT_FINANCIALS_RESEARCH": 210,
-      "QUARANTINED_SOURCE_CONFLICT": 268,
-      "INCOMPLETE_FINANCIAL_DISCOVERY": 356,
-      "AVAILABLE_SEVEN_CHECK_PASS_RESEARCH": 188,
-      "TURNAROUND_RESEARCH": 21
+      "OBSERVED_CURRENT_FINANCIAL_WEAKNESS": 63,
+      "AVAILABLE_CURRENT_FINANCIALS_RESEARCH": 76,
+      "QUARANTINED_SOURCE_CONFLICT": 60,
+      "AVAILABLE_SEVEN_CHECK_PASS_RESEARCH": 87,
+      "TURNAROUND_RESEARCH": 6,
+      "INCOMPLETE_FINANCIAL_DISCOVERY": 33
     },
     "check_states": {
-      "OBSERVED_WEAKNESS": 1646,
-      "OBSERVED_NONPOSITIVE_BASE_REQUIRES_INTERPRETATION": 419,
-      "OBSERVED_PASS": 5278,
-      "MISSING_OR_AMBIGUOUS_INPUT": 2208,
-      "TURNAROUND_COMPARISON_NOT_PERCENT_GROWTH": 112,
-      "NOT_APPLICABLE_INDUSTRIAL_RATIO_FOR_FINANCIAL_SECTOR": 420,
-      "NOT_APPLICABLE_ZERO_INTEREST_AND_NO_BORROWINGS": 11
+      "OBSERVED_WEAKNESS": 264,
+      "OBSERVED_NONPOSITIVE_BASE_REQUIRES_INTERPRETATION": 32,
+      "OBSERVED_PASS": 1706,
+      "MISSING_OR_AMBIGUOUS_INPUT": 171,
+      "TURNAROUND_COMPARISON_NOT_PERCENT_GROWTH": 25,
+      "NOT_APPLICABLE_ZERO_INTEREST_AND_NO_BORROWINGS": 2,
+      "NOT_APPLICABLE_INDUSTRIAL_RATIO_FOR_FINANCIAL_SECTOR": 75
     },
-    "classified_check_positions": 10094,
-    "total_required_check_positions": 10094,
+    "classified_check_positions": 2275,
+    "total_required_check_positions": 2275,
     "classification_is_not_fact_completeness_or_accuracy": true,
-    "eligible": 29,
-    "selected": 29,
+    "eligible": 5,
+    "selected": 5,
     "eligible_by_group": {
-      "incomplete_discovery": 17,
-      "available_current_financials": 12
+      "available_current_financials": 4,
+      "incomplete_discovery": 1
     },
     "selected_by_group": {
-      "incomplete_discovery": 17,
-      "available_current_financials": 12
+      "available_current_financials": 4,
+      "incomplete_discovery": 1
     },
-    "legacy_eligible_at_same_RSI_gt70": 31,
+    "legacy_eligible_at_same_RSI_gt70": 5,
     "newly_eligible_at_same_RSI_gt70": [],
-    "removed_at_same_RSI_gt70": [
-      "VIVIMEDLAB",
-      "CRESTO"
-    ],
+    "removed_at_same_RSI_gt70": [],
     "ranking_weights": {
       "joint12_percentile": 0.75,
       "financial_evidence": 0.1,
@@ -76,174 +73,60 @@
     "formal_forecasts_changed": false,
     "existing_model_missing_value_handling": "TRAIN_ONLY_MEDIAN_PLUS_EXPLICIT_MISSING_INDICATOR_FOR_EVERY_FEATURE",
     "new_head_trained_or_promoted": false,
-    "snapshot_sha256": "5ef4fae0c8fb556df273b790445526f5120ad8bd9de9b43e0e27df9de9655c5e",
-    "source_asof": "2026-12-02",
-    "reviewed_at_utc": "2026-12-02T15:31:41.773181+00:00"
+    "snapshot_sha256": "10ab4f54907a62dfa6cb4dec0b91ac259541c00f42e38a9a05df2236bc8c2d2b",
+    "source_asof": "2026-12-03",
+    "reviewed_at_utc": "2026-12-03T19:54:02.529431+00:00"
   },
   "priority_research": {
-    "policy": "V13_SIX_MONTH_PRIORITY_RSI_GT70_NO_PRICE_BAND_20261103",
-    "source_asof": "2026-12-02",
-    "annual_CFO_PAT_minimum": 0.35,
-    "RSI_rule": "strict >70; simple rolling 14 sessions",
-    "rsi_strictly_greater_than": 70,
-    "price_band": null,
-    "DMA_band_optional": true,
-    "ranking_weights": {
-      "p6_percentile": 0.7,
-      "joint12_percentile": 0.25,
-      "optional_dma200": 0.05
-    },
-    "ranking_score_is_probability": false,
-    "accuracy_approved": false,
-    "model_retrained": false,
-    "frozen_probabilities_changed": false,
-    "unsupported_24month_probability_invented": false,
-    "eligible": 29,
-    "selected": 25,
-    "loss_ceiling_sensitivity": {
-      "0.95": 29,
-      "0.8": 29,
-      "0.7": 25,
-      "0.6": 19,
-      "0.5": 14
-    },
-    "default_loss_ceiling_unchanged": 0.95,
-    "historical_validation_required_before_model_promotion": true,
+    "source_asof": "2026-12-03",
+    "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
     "dual_RSI_required": true,
     "dual_RSI": {
       "50": {
-        "policy": "V13_SIX_MONTH_PRIORITY_RSI_GT50_NO_PRICE_BAND_20261112",
-        "source_asof": "2026-12-02",
-        "annual_CFO_PAT_minimum": 0.35,
-        "RSI_rule": "strict >50; simple rolling 14 sessions",
+        "source_asof": "2026-12-03",
         "rsi_strictly_greater_than": 50,
-        "price_band": null,
-        "DMA_band_optional": true,
-        "ranking_weights": {
-          "p6_percentile": 0.7,
-          "joint12_percentile": 0.25,
-          "optional_dma200": 0.05
-        },
-        "ranking_score_is_probability": false,
-        "accuracy_approved": false,
-        "model_retrained": false,
-        "frozen_probabilities_changed": false,
-        "unsupported_24month_probability_invented": false,
-        "eligible": 142,
-        "selected": 25,
-        "loss_ceiling_sensitivity": {
-          "0.95": 142,
-          "0.8": 141,
-          "0.7": 123,
-          "0.6": 92,
-          "0.5": 58
-        },
-        "default_loss_ceiling_unchanged": 0.95,
-        "historical_validation_required_before_model_promotion": true
+        "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
+        "selected": 0,
+        "records": [],
+        "not_a_no_opportunity_conclusion": true
       },
       "70": {
-        "policy": "V13_SIX_MONTH_PRIORITY_RSI_GT70_NO_PRICE_BAND_20261103",
-        "source_asof": "2026-12-02",
-        "annual_CFO_PAT_minimum": 0.35,
-        "RSI_rule": "strict >70; simple rolling 14 sessions",
+        "source_asof": "2026-12-03",
         "rsi_strictly_greater_than": 70,
-        "price_band": null,
-        "DMA_band_optional": true,
-        "ranking_weights": {
-          "p6_percentile": 0.7,
-          "joint12_percentile": 0.25,
-          "optional_dma200": 0.05
-        },
-        "ranking_score_is_probability": false,
-        "accuracy_approved": false,
-        "model_retrained": false,
-        "frozen_probabilities_changed": false,
-        "unsupported_24month_probability_invented": false,
-        "eligible": 29,
-        "selected": 25,
-        "loss_ceiling_sensitivity": {
-          "0.95": 29,
-          "0.8": 29,
-          "0.7": 25,
-          "0.6": 19,
-          "0.5": 14
-        },
-        "default_loss_ceiling_unchanged": 0.95,
-        "historical_validation_required_before_model_promotion": true
+        "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
+        "selected": 0,
+        "records": [],
+        "not_a_no_opportunity_conclusion": true
       }
     }
   },
   "dual_RSI_required": true,
   "dual_RSI": {
     "50": {
-      "policy": "V13_SIX_MONTH_PRIORITY_RSI_GT50_NO_PRICE_BAND_20261112",
-      "source_asof": "2026-12-02",
-      "annual_CFO_PAT_minimum": 0.35,
-      "RSI_rule": "strict >50; simple rolling 14 sessions",
+      "source_asof": "2026-12-03",
       "rsi_strictly_greater_than": 50,
-      "price_band": null,
-      "DMA_band_optional": true,
-      "ranking_weights": {
-        "p6_percentile": 0.7,
-        "joint12_percentile": 0.25,
-        "optional_dma200": 0.05
-      },
-      "ranking_score_is_probability": false,
-      "accuracy_approved": false,
-      "model_retrained": false,
-      "frozen_probabilities_changed": false,
-      "unsupported_24month_probability_invented": false,
-      "eligible": 142,
-      "selected": 25,
-      "loss_ceiling_sensitivity": {
-        "0.95": 142,
-        "0.8": 141,
-        "0.7": 123,
-        "0.6": 92,
-        "0.5": 58
-      },
-      "default_loss_ceiling_unchanged": 0.95,
-      "historical_validation_required_before_model_promotion": true
+      "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
+      "selected": 0,
+      "records": [],
+      "not_a_no_opportunity_conclusion": true
     },
     "70": {
-      "policy": "V13_SIX_MONTH_PRIORITY_RSI_GT70_NO_PRICE_BAND_20261103",
-      "source_asof": "2026-12-02",
-      "annual_CFO_PAT_minimum": 0.35,
-      "RSI_rule": "strict >70; simple rolling 14 sessions",
+      "source_asof": "2026-12-03",
       "rsi_strictly_greater_than": 70,
-      "price_band": null,
-      "DMA_band_optional": true,
-      "ranking_weights": {
-        "p6_percentile": 0.7,
-        "joint12_percentile": 0.25,
-        "optional_dma200": 0.05
-      },
-      "ranking_score_is_probability": false,
-      "accuracy_approved": false,
-      "model_retrained": false,
-      "frozen_probabilities_changed": false,
-      "unsupported_24month_probability_invented": false,
-      "eligible": 29,
-      "selected": 25,
-      "loss_ceiling_sensitivity": {
-        "0.95": 29,
-        "0.8": 29,
-        "0.7": 25,
-        "0.6": 19,
-        "0.5": 14
-      },
-      "default_loss_ceiling_unchanged": 0.95,
-      "historical_validation_required_before_model_promotion": true
+      "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
+      "selected": 0,
+      "records": [],
+      "not_a_no_opportunity_conclusion": true
     }
   },
-  "history_errors": 907,
-  "history_usable": 2293,
-  "history_fresh_official_aligned": 1214,
+  "history_errors": 577,
+  "history_usable": 2292,
+  "history_fresh_official_aligned": 331,
   "universe_financial_coverage": {
-    "source_asof": "2026-12-02",
-    "information_cutoff_utc": "2026-12-02T15:15:28.528768+00:00",
+    "source_asof": "2026-12-03",
+    "information_cutoff_utc": "2026-12-03T16:30:00+00:00",
     "scope": "FULL_PUBLIC_UNIVERSE_INDEPENDENT_OF_PRICE_OR_SELECTION",
-    "public_universe_issuers": 3222,
+    "public_universe_issuers": 3223,
     "issuers_with_financial_observations": 2958,
     "original_period_basis_version_rows": 103624,
     "nonmissing_numeric_fact_observations": 1066112,
@@ -253,7 +136,7 @@
     "complete_seven_check_issuers": 1416,
     "quality_pass_issuers": 602,
     "known_failure_issuers": 1443,
-    "unknown_no_observed_failure_issuers": 1177,
+    "unknown_no_observed_failure_issuers": 1178,
     "underlying_required_facts_complete_issuers": 1832,
     "latest_reported_diluted_EPS_available_issuers": 2225,
     "required_check_nonmissing": {
@@ -270,85 +153,73 @@
     "source_agreement_is_not_truth_certification": true
   },
   "financial_crosschecks": {
-    "source_asof": "2026-12-02",
-    "observations_compared": 153938,
+    "source_asof": "2026-12-03",
+    "observations_compared": 153946,
     "issuers_compared": 3212,
     "status_counts": {
       "NUMERIC_AGREEMENT_WITHIN_DISPLAY_ROUNDING": 52586,
-      "PRIMARY_FACT_MISSING_OR_AMBIGUOUS": 51787,
+      "PRIMARY_FACT_MISSING_OR_AMBIGUOUS": 51791,
       "PROFIT_DEFINITION_REVIEW_REQUIRED": 37976,
-      "NUMERIC_CONFLICT_REVIEW_REQUIRED": 11589
+      "NUMERIC_CONFLICT_REVIEW_REQUIRED": 11593
     },
     "primary_plus_two_provider_agreements": 7825,
     "truth_certified": false,
     "definition_and_period_matching_required": true,
     "canonical_facts_overwritten": false
   },
-  "master_issuers": 3222,
+  "master_issuers": 3223,
   "master_original_cells": 67170,
-  "master_original_missing_cells": 19824,
-  "master_missing_cells": 8827,
-  "master_recovered_cells": 10162,
+  "master_original_missing_cells": 19851,
+  "master_missing_cells": 8853,
+  "master_recovered_cells": 10163,
   "master_current_two_source_cells": 36959,
   "required_additional_sources": 0,
   "master_current_three_source_cells": 9171,
-  "master_current_usable_cells": 76481,
+  "master_current_usable_cells": 76482,
   "cross_source_validation_required": false,
   "master_validation_complete": null,
   "three_source_sector_issuers": 20,
-  "paired_rows_per_model": 1442,
-  "catalyst_documents": 20425,
-  "verified_entries": 34380,
+  "paired_rows_per_model": null,
+  "catalyst_documents": 20718,
+  "verified_entries": 35076,
   "independently_verified_mature_outcomes": 0,
   "paired_registration_coverage_gate": {
-    "passed": true,
-    "current_rows": 1442,
-    "minimum_rows": 818,
+    "passed": false,
+    "current_rows": 325,
+    "minimum_rows": 728,
     "reference_recent_rows": [
-      1635,
       2408,
-      1455
+      1455,
+      1442
     ],
-    "reference_median_rows": 1635,
-    "status": "PASS"
+    "reference_median_rows": 1455,
+    "status": "BLOCKED_COLLAPSED_CURRENT_COVERAGE"
   },
-  "coverage_status": "COVERAGE_GATE_PASSED",
+  "coverage_status": "DEGRADED_COLLAPSED_COVERAGE",
   "price_scoring_fallback": {
-    "status": "TIMELY_SNAPSHOT_VERIFIED",
-    "source_sha256": "deb9315b19697a0ff63e14d5ee74d3f8785fd275def8b378228fa5120fa38fee",
-    "first_retrieved_utc": "2026-12-02T13:49:51.732826+00:00",
-    "publisher_commit_utc": "2026-12-02T11:54:55+00:00",
-    "attempted": 14,
-    "accepted_before_feature_gate": 1,
-    "blocked_reasons": {
-      "Stale provider gap exceeds bounded fallback limit": 8,
-      "No pre-cutoff original provider adjustment receipt": 1,
-      "Alternative omitted a recent accepted provider session": 3,
-      "Alternative identity or series changed": 1,
-      "Insufficient independent adjusted-close overlap": 1
-    },
+    "status": "BLOCKED_SNAPSHOT",
+    "reason": "Fallback snapshot has a different source session",
+    "attempted": 0,
+    "accepted_before_feature_gate": 0,
+    "blocked_reasons": {},
     "original_histories_unchanged": true,
     "entry_or_outcome_certified": false
   },
   "single_source_scoring_only": {
-    "attempted": 340,
-    "accepted_before_feature_gate": 335,
-    "new_identities_without_provider_history": 236,
+    "attempted": 0,
+    "accepted_before_feature_gate": 0,
+    "new_identities_without_provider_history": 0,
     "same_day_unproven_original_recovered": 0,
     "only_late_or_conflicting_inputs": [],
-    "blocked_reasons": {
-      "Stale provider gap exceeds bounded fallback limit": 1,
-      "SOURCE_DATE_FEATURE_INELIGIBLE": 98,
-      "Single-source exchange session or identity is missing": 4
-    },
+    "blocked_reasons": {},
     "adjustment_independently_verified": false,
     "entry_or_outcome_certified": false,
-    "scored_after_official_reconciliation": 237
+    "scored_after_official_reconciliation": 0
   },
   "liquidity_research_scoring": {
-    "below_25_lakh_outside_training_band": 728,
-    "standard_25_lakh_turnover": 714,
-    "original_provider_low_liquidity_blocked_without_timely_receipt": 0,
+    "below_25_lakh_outside_training_band": 0,
+    "standard_25_lakh_turnover": 325,
+    "original_provider_low_liquidity_blocked_without_timely_receipt": 7,
     "original_training_and_frozen_forecasts_unchanged": true,
     "accuracy_approved": false
   },
@@ -356,28 +227,28 @@
   "remote_checkpoint_publication_confirmed": true,
   "archive_capacity_blocked": false,
   "storage_retention": {
-    "checked_at_utc": "2026-12-02T15:57:17.037908+00:00",
+    "checked_at_utc": "2026-12-03T20:27:36.020880+00:00",
     "mode": "WORKING_CORE_ONLY",
     "restart_caches_target": 1,
     "minimum_new_data_retention_days": 730,
     "target_archive_bytes": 1000000000,
-    "current_tree_stored_bytes": 649451368,
+    "current_tree_stored_bytes": 654746656,
     "current_tree_under_one_gb": true,
-    "provider_used_storage_bytes": 646292628,
+    "provider_used_storage_bytes": 651556364,
     "raw_originals_and_old_snapshots_retired": true,
     "working_values_and_frozen_forecasts_deleted": false,
     "deleted_paths": [
-      "v13/working_core/862117b4c8d69c4944524005326af77bd50ec9f4d663f1bb1a7fc7c255f54b05.zip",
-      "v13/working_core/a273a728b64f4d5d8f4abe75fb64b8f5937f66f5d1cde906ca318693aed4c9a3.zip",
-      "v13/working_core/ef6c5c512ef07ff3e4bff8bed733a0bd2b3505220325985feace0770d16c96e7.zip",
-      "v13/state/snapshots/20261201T085708Z_8dc2b8af626e.json",
-      "v13/state/snapshots/20261202T143146Z_174edcd03aec.json",
-      "v13/state/snapshots/20261202T152001Z_ff677ec32ab6.json"
+      "v13/working_core/1176770d01b748a5b89bf1cabaedca8c66ce7a2ebdea2933680dbd126abde242.zip",
+      "v13/working_core/8d794ec53ac956bcf0efaa94b929785cd90268a07494f5bd9cb2939499043e99.zip",
+      "v13/working_core/fdbf1170f336e61d0fd8c388f11429d22480d405c65c5d3f148e4113ea03a38f.zip",
+      "v13/state/snapshots/20261202T155536Z_f837e6c3e743.json",
+      "v13/state/snapshots/20261203T185850Z_f93b45a2b7b2.json",
+      "v13/state/snapshots/20261203T194829Z_497b3ccb21cc.json"
     ],
     "retired_lfs_objects_purged": 6,
-    "retired_lfs_bytes_purged": 1897210043,
+    "retired_lfs_bytes_purged": 1945449427,
     "fresh_restart_before_and_after_retirement_verified": true,
-    "current_manifest_sha256": "f837e6c3e7436fe8b13c8758994024569a511d5de3cf3f3a4d7d7031126c93a3",
+    "current_manifest_sha256": "802f81e9366bc164e301375b3e1fe7663738121fb898da742507f5b920d70866",
     "history_squashed": true,
     "storage_budget_warning": false
   }
