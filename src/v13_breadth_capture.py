@@ -8,8 +8,8 @@ from pathlib import Path
 from urllib.request import Request,urlopen
 from zoneinfo import ZoneInfo
 import hashlib,json,sys,time
-import io,zipfile
-from v13_breadth_primary import read_primary, retain, late_reference
+from v13_breadth_primary import retain, late_reference, window
+from v13_capture_routes import fetch_routes, publisher_validator
 
 import pandas as pd
 
@@ -20,15 +20,28 @@ NSE_ACTIONS='https://www.nseindia.com/api/corporates-corporateActions?index=equi
 
 
 def get(url,limit):
-    with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 V13-public-research/1.0','Accept':'application/json,text/html,*/*'}),timeout=45) as r:
+    with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 V13-public-research/1.0','Accept':'application/json,text/html,*/*'}),timeout=18) as r:
         raw=r.read(limit+1)
     if not raw or len(raw)>limit:raise ValueError('Empty or oversized public dataset response')
     return raw
 
 
-def capture(asof,folder):
+def capture(asof,folder,*,fetch=None,clock=None,attempts=None):
+    fetch=get if fetch is None else fetch
+    clock=(lambda:datetime.now(timezone.utc)) if clock is None else clock
+    attempts=[] if attempts is None else attempts
+    folder=Path(folder)
+    _, deadline=window(asof)
+    def pull(stage,url,limit,validator):
+        return fetch_routes(stage,url,limit,fetch,validate=validator,attempts=attempts,
+                            clock=clock,deadline=deadline)
+    def require_list(raw):
+        if not isinstance(json.loads(raw),list):
+            raise ValueError("Expected a JSON list")
+    # Preserve the timely exchange original even when later dependencies fail.
+    nse_raw,primary=retain(asof,folder/'partial_primary',fetch,clock=clock,attempts=attempts)
     name='prices_adjusted/nse_'+asof[:4]+'.parquet'
-    tree=json.loads(get(API,2_000_000))
+    tree=json.loads(pull('adjusted_revision_metadata',API,2_000_000,require_list)[0])
     matches=[x for x in tree if x.get('path')==name]
     if len(matches)!=1:raise ValueError('Public dataset year is unavailable or ambiguous')
     commit=matches[0].get('lastCommit',{})
@@ -40,9 +53,8 @@ def capture(asof,folder):
     if published.tzinfo is None or published>ceiling:
         raise ValueError('Public adjusted revision is not available before the cutoff')
     url=BASE+revision+'/'+name+'?download=true'
-    raw=get(url,MAX_BYTES)
-    captured=datetime.now(timezone.utc).isoformat()
-    folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
+    raw, route, stamp=pull('adjusted_price_bytes',url,MAX_BYTES,publisher_validator(matches[0]))
+    captured=stamp.isoformat()
     temp=folder/'nse_adjusted.parquet.tmp';temp.write_bytes(raw)
     # Date-only scan, before the bytes are made eligible for the worker.
     dates=pd.read_parquet(temp,columns=['date'])['date']
@@ -51,7 +63,7 @@ def capture(asof,folder):
     if adjusted_through>pd.Timestamp(asof) or adjusted_through < pd.Timestamp(asof)-pd.Timedelta(days=10):
         temp.unlink(missing_ok=True);raise ValueError('Public adjusted file is future-dated or too stale')
     digest=hashlib.sha256(raw).hexdigest()
-    receipt={'source_asof':asof,'source_url':url,'publisher_revision':revision,
+    receipt={'source_asof':asof,'source_url':url,'retrieved_url':route,'publisher_revision':revision,
       'publisher_commit_utc':published.isoformat(),'first_retrieved_utc':captured,
       'sha256':digest,'bytes':len(raw),'scope':'PUBLIC_ADJUSTED_PRICES_SCORING_ONLY',
       'adjusted_through_asof':str(adjusted_through.date()),
@@ -66,46 +78,38 @@ def capture(asof,folder):
         old_commit=old_matches[0].get('lastCommit',{});old_revision=str(old_commit.get('id',''))
         if len(old_revision)!=40 or any(c not in '0123456789abcdef' for c in old_revision):raise ValueError('Invalid preceding-year revision')
         old_url=BASE+old_revision+'/'+old_name+'?download=true'
-        old_raw=get(old_url,MAX_BYTES)
+        old_raw, old_route, old_stamp=pull('preceding_year_price_bytes',old_url,MAX_BYTES,publisher_validator(old_matches[0]))
         old_path=folder/'nse_adjusted_previous.parquet';old_path.write_bytes(old_raw)
-        receipt['previous_year']={'year':previous_year,'source_url':old_url,'publisher_revision':old_revision,
-          'publisher_commit_utc':old_commit['date'],'first_retrieved_utc':datetime.now(timezone.utc).isoformat(),
+        receipt['previous_year']={'year':previous_year,'source_url':old_url,'retrieved_url':old_route,'publisher_revision':old_revision,
+          'publisher_commit_utc':old_commit['date'],'first_retrieved_utc':old_stamp.isoformat(),
           'sha256':hashlib.sha256(old_raw).hexdigest(),'bytes':len(old_raw)}
-    nse_url='https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_'+asof.replace('-','')+'_F_0000.csv.zip'
-    # Reuse only a validated, same-session original with its actual capture time.
-    primary=read_primary(asof,folder/'partial_primary')
-    if primary is None:
-        nse_raw=get(nse_url,10_000_000)
-        nse_time=datetime.now(timezone.utc).isoformat()
-    else:
-        nse_raw,primary_receipt=primary
-        nse_time=primary_receipt['first_retrieved_utc']
-    if not zipfile.is_zipfile(io.BytesIO(nse_raw)):raise ValueError('Current NSE original is not a ZIP')
-    with zipfile.ZipFile(io.BytesIO(nse_raw)) as archive:
-        if archive.testzip() is not None or not any(n.lower().endswith('.csv') for n in archive.namelist()):
-            raise ValueError('Current NSE original archive is invalid')
     (folder/'nse_source_session.zip').write_bytes(nse_raw)
-    receipt['nse_original']={'source_url':nse_url,'first_retrieved_utc':nse_time,
-      'sha256':hashlib.sha256(nse_raw).hexdigest(),'bytes':len(nse_raw)}
+    receipt['nse_original']={k:primary[k] for k in
+        ('source_url','first_retrieved_utc','sha256','bytes')}
+    receipt['nse_original']['retrieved_url']=primary.get('retrieved_url',primary['source_url'])
     from v13_breadth_fallback import NSE_CALENDAR_URL
-    calendar_raw=get(NSE_CALENDAR_URL,2_000_000)
-    calendar=json.loads(calendar_raw)
-    if not isinstance(calendar,dict) or not isinstance(calendar.get('CM'),list):raise ValueError('Unexpected primary exchange calendar')
-    holidays=[pd.to_datetime(r['tradingDate'],format='%d-%b-%Y') for r in calendar['CM']]
-    if int(asof[:4]) not in {x.year for x in holidays}:raise ValueError('Primary exchange calendar lacks the source year')
-    (folder/'nse_holiday_calendar.json').write_bytes(calendar_raw)
-    receipt['nse_calendar']={'source_url':NSE_CALENDAR_URL,'first_retrieved_utc':datetime.now(timezone.utc).isoformat(),
-      'sha256':hashlib.sha256(calendar_raw).hexdigest(),'bytes':len(calendar_raw)}
+
+    def check_calendar(raw):
+        calendar=json.loads(raw)
+        if not isinstance(calendar,dict) or not isinstance(calendar.get('CM'),list):
+            raise ValueError("Unexpected exchange calendar schema")
+        holidays=[pd.to_datetime(r['tradingDate'],format='%d-%b-%Y') for r in calendar['CM']]
+        if int(asof[:4]) not in {x.year for x in holidays}:
+            raise ValueError("Exchange calendar omits source year")
+
+    def save_exchange(stage,filename,url,limit,validator):
+        original, route, stamp=pull(stage,url,limit,validator)
+        (folder/filename).write_bytes(original)
+        receipt[stage]={'source_url':url,'retrieved_url':route,'first_retrieved_utc':stamp.isoformat(),
+                        'sha256':hashlib.sha256(original).hexdigest(),'bytes':len(original)}
+        return original
+
+    save_exchange('nse_calendar','nse_holiday_calendar.json',NSE_CALENDAR_URL,2_000_000,check_calendar)
     action_day=pd.Timestamp(asof).strftime('%d-%m-%Y')
     actions_url=NSE_ACTIONS.format(day=action_day)
-    actions_raw=get(actions_url,5_000_000)
-    actions=json.loads(actions_raw)
-    if not isinstance(actions,list):raise ValueError('Unexpected primary exchange corporate-action directory')
-    (folder/'nse_corporate_actions.json').write_bytes(actions_raw)
-    receipt['nse_corporate_actions']={'source_url':actions_url,
-      'first_retrieved_utc':datetime.now(timezone.utc).isoformat(),
-      'sha256':hashlib.sha256(actions_raw).hexdigest(),'bytes':len(actions_raw),
-      'rows':len(actions),'no_action_interval_certified':False}
+    actions_raw=save_exchange('nse_corporate_actions','nse_corporate_actions.json',actions_url,5_000_000,require_list)
+    receipt['nse_corporate_actions'].update(rows=len(json.loads(actions_raw)),no_action_interval_certified=False)
+    receipt['failed_routes']=attempts[-30:]
     from v13_breadth_fallback import validate_receipt
     validate_receipt(receipt,temp,asof)
     temp.replace(folder/'nse_adjusted.parquet')
@@ -121,13 +125,13 @@ def main():
     end=pd.Timestamp(asof).tz_localize('Asia/Kolkata')+pd.Timedelta(hours=21,minutes=58)
     # Reserve time to write failure evidence before the 25-minute job limit.
     end=min(end,pd.Timestamp.now(tz='Asia/Kolkata')+pd.Timedelta(minutes=12))
+    attempts=[]
     last_error='Outside the post-close capture window'
     if pd.Timestamp.now(tz='Asia/Kolkata')<start:
         last_error='Exchange session has not closed'
     while start<=pd.Timestamp.now(tz='Asia/Kolkata')<end:
         try:
-            retain(asof,folder/'partial_primary',get)
-            receipt=capture(asof,folder)
+            receipt=capture(asof,folder,attempts=attempts)
             print(json.dumps({'status':'CAPTURED','source_asof':asof,'sha256':receipt['sha256'],'first_retrieved_utc':receipt['first_retrieved_utc']}),flush=True)
             return 0
         except Exception as exc:
@@ -137,7 +141,7 @@ def main():
             if remaining<=0:break
             time.sleep(min(120,remaining))
     folder.mkdir(exist_ok=True)
-    (folder/'unavailable.json').write_text(json.dumps({'source_asof':asof,'status':'NO_TIMELY_PUBLIC_SNAPSHOT','reason':last_error,'checked_at_utc':datetime.now(timezone.utc).isoformat()},indent=2)+'\n')
+    (folder/'unavailable.json').write_text(json.dumps({'source_asof':asof,'status':'NO_TIMELY_PUBLIC_SNAPSHOT','reason':last_error,'failed_routes':attempts[-30:],'checked_at_utc':datetime.now(timezone.utc).isoformat()},indent=2)+'\n')
     print('No timely public adjusted snapshot; existing collection remains unchanged.',flush=True)
     return 0
 
