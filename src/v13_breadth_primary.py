@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 from zipfile import ZipFile
+from v13_capture_routes import fetch_routes, valid_transport
 
 IST = ZoneInfo('Asia/Kolkata')
 LIMIT = 10_000_000
@@ -50,13 +51,13 @@ def read_primary(day, folder, clock=CLOCK):
     start,end = window(day)
     stamp = _aware(obj['first_retrieved_utc'])
     if (obj.get('scope') != 'NSE_PRIMARY_ONLY_TIMED' or obj.get('source_asof') != day
-        or obj.get('source_url') != url(day) or not start <= stamp <= end or stamp > clock()
+        or not valid_transport(obj, url(day)) or not start <= stamp <= end or stamp > clock()
         or obj.get('bytes') != len(raw) or obj.get('sha256') != sha256(raw).hexdigest()
         or obj.get('nse_rows') != rows_in_original(raw,day)):
         raise ValueError('Invalid or out-of-window primary receipt')
     return raw,obj
 
-def retain(day, folder, fetch, *, timely=True, clock=CLOCK):
+def retain(day, folder, fetch, *, timely=True, clock=CLOCK, attempts=None):
     folder=Path(folder); start,end=window(day)
     if timely:
         cached=read_primary(day,folder,clock)
@@ -64,11 +65,16 @@ def retain(day, folder, fetch, *, timely=True, clock=CLOCK):
     before=clock()
     if before.tzinfo is None or (timely and not start <= before <= end) or (not timely and before <= end):
         raise ValueError('Wrong capture window')
-    raw=fetch(url(day),LIMIT); stamp=clock()
+    original=url(day)
+    if timely:
+        raw, route, stamp = fetch_routes('nse_bhavcopy', original, LIMIT, fetch,
+            validate=lambda data: rows_in_original(data, day), attempts=attempts, clock=clock, deadline=end)
+    else:
+        raw=fetch(original,LIMIT); stamp=clock(); route=original
     if stamp.tzinfo is None or stamp<before or (timely and stamp>end): raise ValueError('Receipt outside capture window')
     n=rows_in_original(raw,day)
     # Always preserve the time the actual bytes finished downloading; parsing is later.
-    obj={'source_asof':day,'source_url':url(day),'first_retrieved_utc':stamp.astimezone(timezone.utc).isoformat(),
+    obj={'source_asof':day,'source_url':original,'retrieved_url':route,'first_retrieved_utc':stamp.astimezone(timezone.utc).isoformat(),
          'bytes':len(raw),'sha256':sha256(raw).hexdigest(),'nse_rows':n,
          'scope':'NSE_PRIMARY_ONLY_TIMED' if timely else 'NSE_LATE_REFERENCE_ONLY',
          'adjusted_prices_or_forecast_certified':False,'entry_or_outcome_certified':False}
