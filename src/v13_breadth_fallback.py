@@ -13,6 +13,7 @@ import shutil
 
 import numpy as np
 import pandas as pd
+from v13_capture_routes import valid_transport
 
 MIN_FACTOR_OVERLAP = 126
 FACTOR_RTOL = 0.00001
@@ -51,14 +52,14 @@ def validate_receipt(receipt, path, asof):
     if not re.fullmatch(r'[0-9a-f]{40}', str(receipt.get('publisher_revision', ''))):
         raise ValueError('Missing immutable public source revision')
     expected=SOURCE_BASE+receipt['publisher_revision']+'/prices_adjusted/nse_'+asof[:4]+'.parquet?download=true'
-    if receipt.get('source_url')!=expected:raise ValueError('Fallback source URL does not bind immutable revision')
+    if not valid_transport(receipt,expected):raise ValueError('Fallback source URL does not bind immutable revision')
     if receipt.get('bytes')!=Path(path).stat().st_size or not re.fullmatch(r'[0-9a-f]{64}', str(receipt.get('sha256', ''))) or _sha(path) != receipt['sha256']:
         raise ValueError('Fallback source hash mismatch')
     expected_session='https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_'+asof.replace('-','')+'_F_0000.csv.zip'
     for key,name,url in [('nse_original','nse_source_session.zip',expected_session),
                          ('nse_calendar','nse_holiday_calendar.json',NSE_CALENDAR_URL)]:
         obj=receipt.get(key)
-        if not isinstance(obj,dict) or obj.get('source_url')!=url:
+        if not isinstance(obj,dict) or not valid_transport(obj,url):
             raise ValueError('Missing timed primary NSE source: '+key)
         clock=_aware(obj.get('first_retrieved_utc'))
         if not close.tz_convert('UTC')<=clock<=ceiling.tz_convert('UTC'):
@@ -69,7 +70,7 @@ def validate_receipt(receipt, path, asof):
     action_day=pd.Timestamp(asof).strftime('%d-%m-%Y')
     key='nse_corporate_actions';name='nse_corporate_actions.json';url=NSE_ACTIONS.format(day=action_day)
     obj=receipt.get(key)
-    if not isinstance(obj,dict) or obj.get('source_url')!=url or obj.get('no_action_interval_certified') is not False:
+    if not isinstance(obj,dict) or not valid_transport(obj,url) or obj.get('no_action_interval_certified') is not False:
         raise ValueError('Missing timed primary NSE source: '+key)
     clock=_aware(obj.get('first_retrieved_utc'))
     original=Path(path).parent/name
@@ -91,7 +92,7 @@ def validate_receipt(receipt, path, asof):
         if not re.fullmatch(r'[0-9a-f]{40}',str(previous.get('publisher_revision',''))):
             raise ValueError('Missing immutable preceding-year revision')
         expected_old=SOURCE_BASE+previous['publisher_revision']+'/prices_adjusted/nse_'+str(previous['year'])+'.parquet?download=true'
-        if previous.get('source_url')!=expected_old:raise ValueError('Preceding-year URL does not bind immutable revision')
+        if not valid_transport(previous,expected_old):raise ValueError('Preceding-year URL does not bind immutable revision')
         old_path=Path(path).parent/'nse_adjusted_previous.parquet'
         if not old_path.exists() or previous.get('bytes')!=old_path.stat().st_size or not re.fullmatch(r'[0-9a-f]{64}',str(previous.get('sha256',''))) or _sha(old_path)!=previous['sha256']:
             raise ValueError('Preceding-year source hash mismatch')
