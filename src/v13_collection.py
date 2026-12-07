@@ -238,8 +238,12 @@ def universe(root,asof):
         audit.write_text(json.dumps({'source_asof':asof,'observed_at_utc':datetime.now(timezone.utc).isoformat(),
           'status':status,'attempts':attempts,'identity_checks_relaxed':False,
           'previous_universe_used_as_current':False},indent=2))
-    for url in (NSE_MASTER,NSE_SME_MASTER):
-        for number in range(1,4):
+    for canonical_url in (NSE_MASTER,NSE_SME_MASTER):
+        # Retry a validated public NSE route before fetching the same bad reply.
+        # This is only a delivery fallback. It cannot fill a missing segment
+        # from a stale master or remove the identity checks below.
+        mirror=canonical_url.replace('https://nsearchives.nseindia.com/','https://nsearchives.nseindia.in/',1)
+        for number,url in enumerate((canonical_url,mirror,canonical_url),1):
             store=Store(root/'sources'/asof/'raw'/('universe_'+vintage)/str(number))
             try:
                 raw,proof=store.get(url)
@@ -249,7 +253,7 @@ def universe(root,asof):
                 # access failures and exhausted retries still stop collection.
                 retryable=_transient_universe_fetch_error(exc)
                 will_retry=retryable and number<3
-                attempts.append({'url':url,'attempt':number,'status':'FETCH_FAILED',
+                attempts.append({'url':url,'canonical_url':canonical_url,'attempt':number,'status':'FETCH_FAILED',
                   'error':type(exc).__name__,'observed_at_utc':datetime.now(timezone.utc).isoformat(),
                   'transient':retryable,'will_retry':will_retry})
                 record('RETRYING_TRANSIENT_FETCH' if will_retry else 'SOURCE_FETCH_FAILED')
@@ -257,7 +261,7 @@ def universe(root,asof):
                 print('Public NSE universe transient fetch; retrying',url,'attempt',number+1,'of 3',flush=True)
                 time.sleep(number)
                 continue
-            attempt={'url':url,'attempt':number,'source_sha256':proof['sha256'],
+            attempt={'url':url,'canonical_url':canonical_url,'attempt':number,'source_sha256':proof['sha256'],
               'retrieved_at_utc':proof['first_retrieved_utc'],'bytes':len(raw)}
             try:
                 frame=parse_nse_master(raw)
