@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a0325a418e7136441ef880979aead3d313df9268
+          ref: bc0ef4cc5c717a6fe788cffc0d4384cdea6995d3
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -113,3 +113,11 @@ jobs:
           path: v13_late_nse_reference/
           if-no-files-found: error
           retention-days: 14
+      - name: Preserve the late NSE outage reason without publishing a price artifact
+        if: ${{ !cancelled() && hashFiles('v13_late_nse_reference/unavailable.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: v13-late-nse-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: v13_late_nse_reference/unavailable.json
+          if-no-files-found: error
+          retention-days: 7
