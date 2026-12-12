@@ -19,8 +19,8 @@ MAX_BYTES=60_000_000
 NSE_ACTIONS='https://www.nseindia.com/api/corporates-corporateActions?index=equities&from_date={day}&to_date={day}'
 
 
-def get(url,limit):
-    with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 V13-public-research/1.0','Accept':'application/json,text/html,*/*'}),timeout=45) as r:
+def get(url,limit,*,timeout=45):
+    with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 V13-public-research/1.0','Accept':'application/json,text/html,*/*'}),timeout=timeout) as r:
         raw=r.read(limit+1)
     if not raw or len(raw)>limit:raise ValueError('Empty or oversized public dataset response')
     return raw
@@ -144,8 +144,12 @@ def main():
 
 if __name__=='__main__':
     if sys.argv[1:]==['--late-nse-reference']:
-        obj=late_reference(Path('v13_late_nse_reference'),get)
-        print(json.dumps({'scope':obj['scope'],'source_asof':obj['source_asof'],'rows':obj['nse_rows']}))
+        obj=late_reference(Path('v13_late_nse_reference'),lambda url,limit:get(url,limit,timeout=12))
+        if obj.get('status') == 'NO_LATE_NSE_REFERENCE':
+            print(json.dumps(obj), flush=True)
+        else:
+            print(json.dumps({'scope':obj['scope'],'source_asof':obj['source_asof'],'rows':obj['nse_rows'],
+                              'retrieved_url':obj['retrieved_url']}), flush=True)
     elif sys.argv[1:]:
         sys.exit('Unknown command')
     else:
