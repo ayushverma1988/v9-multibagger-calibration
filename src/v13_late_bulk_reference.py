@@ -4,11 +4,12 @@ from datetime import datetime,timezone
 import hashlib,io,json,re,zipfile
 import pandas as pd,numpy as np
 from v13_breadth_capture import API,BASE,MAX_BYTES,get
-from v13_breadth_primary import rows_in_original,url
+from v13_breadth_primary import late_source_urls,rows_in_original,url
 
 def collect(folder,fetch=get,clock=lambda:datetime.now(timezone.utc)):
     folder=Path(folder);src=json.loads((folder/'primary.json').read_text());day=src['source_asof'];raw=(folder/'nse.zip').read_bytes()
-    if (src['scope']!='NSE_LATE_REFERENCE_ONLY' or src['source_url']!=url(day) or hashlib.sha256(raw).hexdigest()!=src['sha256'] or
+    if (src['scope']!='NSE_LATE_REFERENCE_ONLY' or src['source_url']!=url(day) or
+        src.get('retrieved_url',src['source_url']) not in late_source_urls(day) or hashlib.sha256(raw).hexdigest()!=src['sha256'] or
         len(raw)!=src['bytes'] or rows_in_original(raw,day)!=src['nse_rows']):raise ValueError('Mismatched late original')
     with zipfile.ZipFile(io.BytesIO(raw)) as z:o=pd.read_csv(z.open(z.namelist()[0]),low_memory=False)
     rename={'ISIN':'isin','TckrSymb':'symbol','SctySrs':'series','OpnPric':'open','HghPric':'high','LwPric':'low','ClsPric':'close','TtlTradgVol':'volume'}
