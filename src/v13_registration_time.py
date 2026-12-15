@@ -41,8 +41,12 @@ def registration_time_gate(frame, observed_at=None):
         snapshot_nse=row.get('scoring_snapshot_nse_sha256');snapshot_clock=_clock(row.get('scoring_snapshot_nse_retrieved_utc'))
         direct=_hash(official) and official_clock is not None and close<=official_clock<=cut
         captured=(_hash(official) and official==snapshot_nse and snapshot_clock is not None and close<=snapshot_clock<=cut)
-        if not (direct or captured):issues.append('UNPROVEN_OFFICIAL_SOURCE_TIME')
         kind=row.get('scoring_price_history_source')
+        short_clock=_clock(row.get('scoring_short_recovery_nse_retrieved_utc'))
+        short_original=(kind=='NSE_FINAL_SHORT_HISTORY_SCORING_ONLY' and _hash(official)
+                        and official==row.get('scoring_short_recovery_nse_sha256') and short_clock is not None
+                        and close<=short_clock<=cut)
+        if not (direct or captured or short_original):issues.append('UNPROVEN_OFFICIAL_SOURCE_TIME')
         if kind=='ORIGINAL_ADJUSTED_PROVIDER':
             digest=row.get('scoring_original_provider_sha256');clock=_clock(row.get('scoring_original_provider_first_retrieved_utc'))
             if not (_hash(digest) and digest==row.get('source_sha256') and clock is not None and close<=clock<=cut):
@@ -55,6 +59,15 @@ def registration_time_gate(frame, observed_at=None):
                 reference=row.get('scoring_fallback_provider_sha256');reference_clock=_clock(row.get('scoring_fallback_provider_first_retrieved_utc'))
                 if not (_hash(reference) and reference_clock is not None and reference_clock<=cut):
                     issues.append('UNPROVEN_FALLBACK_REFERENCE_TIME')
+        elif kind=='NSE_FINAL_SHORT_HISTORY_SCORING_ONLY':
+            ready=_clock(row.get('scoring_short_recovery_ready_utc'))
+            provider=_clock(row.get('scoring_fallback_provider_first_retrieved_utc'))
+            if not (_hash(row.get('scoring_fallback_source_sha256'))
+                    and _hash(row.get('scoring_fallback_provider_sha256'))
+                    and row.get('scoring_fallback_provider_sha256')==row.get('source_sha256')
+                    and official==row.get('scoring_short_recovery_nse_sha256')
+                    and ready is not None and provider is not None and close<=provider<=ready<=cut):
+                issues.append('UNPROVEN_SHORT_HISTORY_SCORING_TIME')
         else:issues.append('UNKNOWN_SCORING_SOURCE')
         if issues:
             invalid+=1
