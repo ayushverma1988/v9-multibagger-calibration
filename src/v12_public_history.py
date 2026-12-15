@@ -22,7 +22,7 @@ def bounds(asof):
     return end - pd.DateOffset(years=4), end
 
 
-def parse_chart(raw, symbol, isin, asof, receipt):
+def parse_chart(raw, symbol, isin, asof, receipt, *, minimum_bars=127):
     j = json.loads(raw)
     if j.get('chart', {}).get('error'):
         raise ValueError('Provider security unavailable')
@@ -60,8 +60,8 @@ def parse_chart(raw, symbol, isin, asof, receipt):
              & d.high.ge(d[['open', 'close']].max(axis=1)))
     invalid = int((~valid).sum())
     d = d.loc[valid].sort_values('date').reset_index(drop=True)
-    if len(d) < 127:
-        raise ValueError('Fewer than 127 valid daily observations')
+    if len(d) < minimum_bars:
+        raise ValueError(f'Fewer than {minimum_bars} valid daily observations')
     seen = pd.Timestamp(receipt['first_retrieved_utc'])
     if seen.tzinfo is None:
         raise ValueError('Source retrieval clock lacks timezone')
