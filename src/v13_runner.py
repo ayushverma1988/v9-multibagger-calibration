@@ -290,6 +290,31 @@ def current_frame(root,asof,primary_volume_research=False,fallback_prior_dir=Non
                 rows.append(row);single_new_identity+=1
             except (ValueError,KeyError,TypeError,OSError) as exc:
                 detail=str(exc)[:180];single_blocked[detail]=single_blocked.get(detail,0)+1
+    from v13_short_history_recovery import candidates as short_candidates,SOURCE as short_source
+    recovered=[]
+    if wanted is not None and master_series is not None:
+        blocked=set(canonical)|set(identity_audit['quarantined'])|{(r['isin'],r['symbol']) for r in rows}
+        for bars,proof,proof_hash in short_candidates(root,asof,blocked,
+                pd.read_parquet(root/'official'/(asof+'_official_market.parquet'))):
+            key=(proof['isin'],proof['symbol'])
+            if key not in wanted or master_series.get(key[0])!='EQ':continue
+            current=features.relax_scoring_liquidity(features.daily_features(bars,asof))
+            current=current[current.date.eq(pd.Timestamp(asof))&current.feature_eligible]
+            if len(current)!=1:continue
+            row=current.iloc[0].to_dict()
+            row.update(scoring_price_history_source=short_source,
+                       scoring_fallback_source_sha256=proof_hash,
+                       scoring_fallback_reference_status=proof['status'],
+                       scoring_fallback_action_interval_certified=False,
+                       scoring_fallback_provider_sha256=proof['provider_sha256'],
+                       scoring_fallback_provider_first_retrieved_utc=proof['provider_first_retrieved_utc'],
+                       scoring_short_recovery_ready_utc=proof['ready_utc'],
+                       scoring_short_recovery_nse_sha256=proof['nse_sha256'],
+                       scoring_short_recovery_nse_retrieved_utc=proof['nse_first_retrieved_utc'])
+            rows.append(row)
+            recovered.append({'isin':key[0],'symbol':key[1],'proof_sha256':proof_hash,'status':proof['status']})
+    funnel['short_history_scoring_only']={'accepted_before_exchange_gate':len(recovered),'rows':recovered,
+                                          'entry_or_outcome_certified':False}
     funnel['feature_eligible_source_date']=len(rows)
     out=root/('primary_volume_research' if primary_volume_research else 'evidence');out.mkdir(exist_ok=True)
     funnel['primary_volume_overlays']=volume_overlays
