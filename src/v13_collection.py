@@ -288,7 +288,7 @@ def public_history_refresh_priority(history):
     turnover=(close*volume).tail(63).replace([np.inf,-np.inf],np.nan).median()
     return bool(valid_price(close.tail(1)).iloc[0] and np.isfinite(turnover) and turnover>=2_500_000)
 
-def current_history(store,symbol,isin,asof,previous,official):
+def current_history(store,symbol,isin,asof,previous,official,short_recovery=None):
     """Bounded source variants; stale replies never count as fresh success.
 
     The range variant is trimmed by the same four-year parser. All original
@@ -302,7 +302,7 @@ def current_history(store,symbol,isin,asof,previous,official):
     variants=[('dated',f'interval=1d&period1={p1}&period2={p2}&events=div%2Csplits'),
       ('extended',f'interval=1d&period1={p1}&period2={p2+86400}&events=div%2Csplits'),
       ('range','interval=1d&range=5y&events=div%2Csplits')]
-    attempts=[];best=None
+    attempts=[];best=None;short_candidates=[]
     for variant,query in variants:
         try:
             raw,receipt=store.get(base+'?'+query)
@@ -317,6 +317,11 @@ def current_history(store,symbol,isin,asof,previous,official):
             if aligned:return {'bars':d,'info':{**info,'request_variant':variant},'attempts':attempts,'fresh':True,'official_aligned':True}
         except Exception as exc:
             message=str(exc)[:180];attempts.append({'variant':variant,'error':message})
+            if short_recovery is not None and message=='Fewer than 127 valid daily observations':
+                try:
+                    short_candidates.append(short_recovery(raw,receipt))
+                except (ValueError,TypeError,KeyError,IndexError,OSError) as short_exc:
+                    attempts[-1]['short_history_recovery']=str(short_exc)[:180]
             if '429' in message or '403' in message:return {'error':message,'attempts':attempts}
             from v13_capture_acceleration import terminal_history_error
             if terminal_history_error(message):
@@ -328,7 +333,12 @@ def current_history(store,symbol,isin,asof,previous,official):
         d,info=best
         return {'bars':d,'info':info,'attempts':attempts,'fresh':False,'official_aligned':False,
           'coverage_status':'VALID_HISTORY_WITHOUT_SOURCE_ALIGNED_CURRENT_SESSION'}
-    return {'error':attempts[-1].get('error','No usable source history'),'attempts':attempts}
+    out={'error':attempts[-1].get('error','No usable source history'),'attempts':attempts}
+    if short_candidates and not any('conflict' in a.get('short_history_recovery','').lower() for a in attempts):
+        # Multiple raw replies may differ in request metadata. The saved
+        # candidates are reconciled by their actual derived values later.
+        out['short_scoring_candidates']=short_candidates
+    return out
 
 def collect_histories(root,asof,budget=3200,workers=4):
     root=Path(root);u=pd.read_parquet(root/'universe.parquet');low,high=bounds(asof)
@@ -337,6 +347,18 @@ def collect_histories(root,asof,budget=3200,workers=4):
     store=Store(root/'sources'/asof/'history_raw'/vintage);folder=root/'history'/'securities';folder.mkdir(parents=True,exist_ok=True)
     official_path=root/'official'/(asof+'_official_market.parquet')
     official=pd.read_parquet(official_path) if official_path.exists() else pd.DataFrame()
+    from v13_short_history_recovery import prepare,write
+    previous_day=str((high-pd.offsets.BDay(1)).date())
+    previous_path=root/'official'/(previous_day+'_official_market.parquet')
+    action_path=root/'sources'/asof/'equities_actions.json'
+    recovery=None
+    if not official.empty and previous_path.exists() and action_path.exists():
+        try:
+            prior_official=pd.read_parquet(previous_path)
+            actions=json.loads(action_path.read_text())
+            recovery=(prior_official,actions)
+        except (OSError,ValueError):
+            pass
     attempt_path=root/'history_attempts.json'
     attempts=json.loads(attempt_path.read_text()) if attempt_path.exists() else {}
     queue=[]
@@ -370,7 +392,15 @@ def collect_histories(root,asof,budget=3200,workers=4):
         symbol=r['nse_current_symbol'];isin=r['isin']
         path=folder/(sha(symbol.encode())+'.parquet')
         previous=pd.read_parquet(path) if path.exists() else pd.DataFrame()
-        result=current_history(store,symbol,isin,asof,previous,official)
+        recover=None
+        if recovery is not None and previous.empty and r.get('nse_current_series')=='EQ':
+            recover=lambda raw,receipt:prepare(raw,receipt,recovery[0],official,recovery[1],
+                                               symbol,isin,asof,datetime.now(timezone.utc))
+        result=current_history(store,symbol,isin,asof,previous,official,short_recovery=recover)
+        collected=result.pop('short_scoring_candidates',())
+        for view,proof in collected:
+            write(root,asof,view,proof)
+        if collected:result['short_history_scoring_candidates']=len(collected)
         bars=result.pop('bars',None)
         if bars is not None:bars.to_parquet(path,index=False,compression='zstd',compression_level=9)
         return result
