@@ -18,6 +18,30 @@ concurrency:
   group: v13-public-breadth-capture
   cancel-in-progress: false
 jobs:
+  public-short-history:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && (github.event.schedule == '30 14 * * 1-5' || github.event.schedule == '30 15 * * 1-5' || github.event.schedule == '10 16 * * 1-5'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 13efa1c0d5e2b5efd4401ba7f3039e5f185fc2f7
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements_v13_storage.txt
+      - name: Capture recent-listing price histories before cutoff
+        id: short
+        env:
+          PYTHONPATH: src
+        run: python -m v13_short_history_capture --out v13_short_capture
+      - uses: actions/upload-artifact@v4
+        if: steps.short.outputs.asof != ''
+        with:
+          name: v13-public-short-history-${{ steps.short.outputs.asof }}
+          path: v13_short_capture/
+          retention-days: 30
   public-capture:
     runs-on: ubuntu-latest
     timeout-minutes: 25
