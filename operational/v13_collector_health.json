@@ -1,18 +1,18 @@
 {
-  "checked_at_utc": "2026-12-17T01:20:23.257Z",
-  "workflow_run": 49928744344,
+  "checked_at_utc": "2026-12-17T22:36:43.704Z",
+  "workflow_run": 50152943797,
   "job_state": "success",
   "attempt_phase": "COMPLETED",
   "result_is_from_this_run": true,
   "previous_completed_source_asof": null,
   "previous_completed_market_rows": null,
-  "source_asof": "2026-12-16",
+  "source_asof": "2026-12-17",
   "mode": "PAPER_RESEARCH",
   "accuracy_approved": false,
   "errors": 0,
   "market_rows": 3,
-  "public_universe_rows": 3243,
-  "financial_errors": 1015,
+  "public_universe_rows": 3244,
+  "financial_errors": 1891,
   "financial_complete_rows": 1,
   "financial_quality_pass_rows": 1,
   "financial_known_failure_rows": 0,
@@ -63,17 +63,17 @@
     "formal_forecasts_changed": false,
     "existing_model_missing_value_handling": "TRAIN_ONLY_MEDIAN_PLUS_EXPLICIT_MISSING_INDICATOR_FOR_EVERY_FEATURE",
     "new_head_trained_or_promoted": false,
-    "snapshot_sha256": "e69a507d91eb069bdc4608b3b3a1161ce568f70580f90349100a9576111e5061",
-    "source_asof": "2026-12-16",
-    "reviewed_at_utc": "2026-12-17T00:37:44.728962+00:00"
+    "snapshot_sha256": "8f85470b08779f7140506d24f1530f71997fb0f7ef5c7c2b948c3642aa25ad48",
+    "source_asof": "2026-12-17",
+    "reviewed_at_utc": "2026-12-17T21:59:56.281934+00:00"
   },
   "priority_research": {
-    "source_asof": "2026-12-16",
+    "source_asof": "2026-12-17",
     "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
     "dual_RSI_required": true,
     "dual_RSI": {
       "50": {
-        "source_asof": "2026-12-16",
+        "source_asof": "2026-12-17",
         "rsi_strictly_greater_than": 50,
         "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
         "selected": 0,
@@ -81,7 +81,7 @@
         "not_a_no_opportunity_conclusion": true
       },
       "70": {
-        "source_asof": "2026-12-16",
+        "source_asof": "2026-12-17",
         "rsi_strictly_greater_than": 70,
         "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
         "selected": 0,
@@ -93,7 +93,7 @@
   "dual_RSI_required": true,
   "dual_RSI": {
     "50": {
-      "source_asof": "2026-12-16",
+      "source_asof": "2026-12-17",
       "rsi_strictly_greater_than": 50,
       "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
       "selected": 0,
@@ -101,7 +101,7 @@
       "not_a_no_opportunity_conclusion": true
     },
     "70": {
-      "source_asof": "2026-12-16",
+      "source_asof": "2026-12-17",
       "rsi_strictly_greater_than": 70,
       "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
       "selected": 0,
@@ -109,14 +109,14 @@
       "not_a_no_opportunity_conclusion": true
     }
   },
-  "history_errors": 182,
+  "history_errors": 205,
   "history_usable": 2292,
   "history_fresh_official_aligned": 7,
   "universe_financial_coverage": {
-    "source_asof": "2026-12-16",
-    "information_cutoff_utc": "2026-12-16T16:30:00+00:00",
+    "source_asof": "2026-12-17",
+    "information_cutoff_utc": "2026-12-17T16:30:00+00:00",
     "scope": "FULL_PUBLIC_UNIVERSE_INDEPENDENT_OF_PRICE_OR_SELECTION",
-    "public_universe_issuers": 3243,
+    "public_universe_issuers": 3244,
     "issuers_with_financial_observations": 2960,
     "original_period_basis_version_rows": 103527,
     "nonmissing_numeric_fact_observations": 1064975,
@@ -126,7 +126,7 @@
     "complete_seven_check_issuers": 1413,
     "quality_pass_issuers": 601,
     "known_failure_issuers": 1443,
-    "unknown_no_observed_failure_issuers": 1199,
+    "unknown_no_observed_failure_issuers": 1200,
     "underlying_required_facts_complete_issuers": 1828,
     "latest_reported_diluted_EPS_available_issuers": 2227,
     "required_check_nonmissing": {
@@ -143,7 +143,7 @@
     "source_agreement_is_not_truth_certification": true
   },
   "financial_crosschecks": {
-    "source_asof": "2026-12-16",
+    "source_asof": "2026-12-17",
     "observations_compared": 133915,
     "issuers_compared": 3214,
     "status_counts": {
@@ -157,10 +157,10 @@
     "definition_and_period_matching_required": true,
     "canonical_facts_overwritten": false
   },
-  "master_issuers": 3243,
+  "master_issuers": 3244,
   "master_original_cells": 67200,
-  "master_original_missing_cells": 20361,
-  "master_missing_cells": 9838,
+  "master_original_missing_cells": 20388,
+  "master_missing_cells": 9865,
   "master_recovered_cells": 9700,
   "master_current_two_source_cells": 35956,
   "required_additional_sources": 0,
@@ -170,8 +170,8 @@
   "master_validation_complete": null,
   "three_source_sector_issuers": 20,
   "paired_rows_per_model": null,
-  "catalyst_documents": 23258,
-  "verified_entries": 36804,
+  "catalyst_documents": 23602,
+  "verified_entries": 39044,
   "independently_verified_mature_outcomes": 0,
   "paired_registration_coverage_gate": {
     "passed": false,
@@ -216,28 +216,28 @@
   "remote_checkpoint_publication_confirmed": true,
   "archive_capacity_blocked": false,
   "storage_retention": {
-    "checked_at_utc": "2026-12-17T01:20:23.037340+00:00",
+    "checked_at_utc": "2026-12-17T22:36:43.495957+00:00",
     "mode": "WORKING_CORE_ONLY",
     "restart_caches_target": 1,
     "minimum_new_data_retention_days": 730,
     "target_archive_bytes": 1000000000,
-    "current_tree_stored_bytes": 722602168,
+    "current_tree_stored_bytes": 730218350,
     "current_tree_under_one_gb": true,
-    "provider_used_storage_bytes": 719132872,
+    "provider_used_storage_bytes": 726712640,
     "raw_originals_and_old_snapshots_retired": true,
     "working_values_and_frozen_forecasts_deleted": false,
     "deleted_paths": [
-      "v13/working_core/0d6ff4e9d77e50d11db19771d4015121832807d422fc0365c84703f0ac8a65df.zip",
-      "v13/working_core/460af030f28e02acebb73899f94ddd153f7ace0c1491f08ffdeeb05dbb3e5ddb.zip",
-      "v13/working_core/970b3dd66ac358c971259cea2ef29e802094c72588dc496e076bc89a8f31569f.zip",
-      "v13/state/snapshots/20261216T093240Z_1fc22fb5e6da.json",
-      "v13/state/snapshots/20261216T234631Z_d8bf74fec41b.json",
-      "v13/state/snapshots/20261217T003033Z_8a0a24ab4b5a.json"
+      "v13/working_core/50eba4120be93dd17199b1fdce4f5b2e6d05134022efa3f102565d737f161682.zip",
+      "v13/working_core/ab4e19bb96a2a4f536e52398941870a91fdafe56c353f38aca48142eb37b4760.zip",
+      "v13/working_core/d77703189613b70ecac25d32fcc216302e1e272a8210fd68f8d943e53a7729fe.zip",
+      "v13/state/snapshots/20261217T011832Z_ad25d68bb1ed.json",
+      "v13/state/snapshots/20261217T211650Z_4f3e70f95107.json",
+      "v13/state/snapshots/20261217T215606Z_062a2d749231.json"
     ],
     "retired_lfs_objects_purged": 6,
-    "retired_lfs_bytes_purged": 2154042003,
+    "retired_lfs_bytes_purged": 2165460331,
     "fresh_restart_before_and_after_retirement_verified": true,
-    "current_manifest_sha256": "ad25d68bb1ed7674968079b1d29862be0ed5500ccd4299fc9c5d99484a093346",
+    "current_manifest_sha256": "94734395e1e6a8066d3bea5a11907adefbc6595c789d445f6269d31a55baea0c",
     "history_squashed": true,
     "storage_budget_warning": false
   }
