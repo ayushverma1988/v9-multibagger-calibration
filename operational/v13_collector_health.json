@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-24T23:48:49.484Z",
-  "workflow_run": 51669433465,
+  "checked_at_utc": "2026-12-25T23:34:34.149Z",
+  "workflow_run": 51850466092,
   "job_state": "success",
   "attempt_phase": "COMPLETED",
   "result_is_from_this_run": true,
@@ -10,15 +10,15 @@
   "mode": "PAPER_RESEARCH",
   "accuracy_approved": false,
   "errors": 0,
-  "market_rows": 3,
+  "market_rows": 1581,
   "public_universe_rows": 3254,
-  "financial_errors": 3996,
-  "financial_complete_rows": 1,
-  "financial_quality_pass_rows": 1,
-  "financial_known_failure_rows": 0,
+  "financial_errors": 4000,
+  "financial_complete_rows": 1084,
+  "financial_quality_pass_rows": 530,
+  "financial_known_failure_rows": 853,
   "available_financial_research": {
     "policy": "V13_AVAILABLE_FINANCIALS_SECTOR_AWARE_RSI_GT70_20261103",
-    "rows": 3,
+    "rows": 1581,
     "RSI_rule": "strict >70; simple rolling 14 sessions",
     "rsi_strictly_greater_than": 70,
     "price_band": null,
@@ -27,22 +27,36 @@
     "annual_CFO_PAT_minimum": 0.35,
     "supplementary_financial_catalyst_valuation_inputs_optional": true,
     "tiers": {
-      "AVAILABLE_CURRENT_FINANCIALS_RESEARCH": 1,
-      "AVAILABLE_SEVEN_CHECK_PASS_RESEARCH": 1,
-      "INCOMPLETE_FINANCIAL_DISCOVERY": 1
+      "OBSERVED_CURRENT_FINANCIAL_WEAKNESS": 315,
+      "INCOMPLETE_FINANCIAL_DISCOVERY": 196,
+      "AVAILABLE_CURRENT_FINANCIALS_RESEARCH": 312,
+      "QUARANTINED_SOURCE_CONFLICT": 323,
+      "AVAILABLE_SEVEN_CHECK_PASS_RESEARCH": 412,
+      "TURNAROUND_RESEARCH": 23
     },
     "check_states": {
-      "MISSING_OR_AMBIGUOUS_INPUT": 8,
-      "OBSERVED_PASS": 13
+      "OBSERVED_PASS": 8060,
+      "TURNAROUND_COMPARISON_NOT_PERCENT_GROWTH": 78,
+      "OBSERVED_WEAKNESS": 1382,
+      "MISSING_OR_AMBIGUOUS_INPUT": 878,
+      "OBSERVED_NONPOSITIVE_BASE_REQUIRES_INTERPRETATION": 179,
+      "NOT_APPLICABLE_INDUSTRIAL_RATIO_FOR_FINANCIAL_SECTOR": 486,
+      "NOT_APPLICABLE_ZERO_INTEREST_AND_NO_BORROWINGS": 4
     },
-    "classified_check_positions": 21,
-    "total_required_check_positions": 21,
+    "classified_check_positions": 11067,
+    "total_required_check_positions": 11067,
     "classification_is_not_fact_completeness_or_accuracy": true,
-    "eligible": 0,
-    "selected": 0,
-    "eligible_by_group": {},
-    "selected_by_group": {},
-    "legacy_eligible_at_same_RSI_gt70": 0,
+    "eligible": 40,
+    "selected": 29,
+    "eligible_by_group": {
+      "available_current_financials": 31,
+      "incomplete_discovery": 9
+    },
+    "selected_by_group": {
+      "available_current_financials": 20,
+      "incomplete_discovery": 9
+    },
+    "legacy_eligible_at_same_RSI_gt70": 40,
     "newly_eligible_at_same_RSI_gt70": [],
     "removed_at_same_RSI_gt70": [],
     "ranking_weights": {
@@ -59,19 +73,19 @@
     "formal_forecasts_changed": false,
     "existing_model_missing_value_handling": "TRAIN_ONLY_MEDIAN_PLUS_EXPLICIT_MISSING_INDICATOR_FOR_EVERY_FEATURE",
     "new_head_trained_or_promoted": false,
-    "snapshot_sha256": "27b80ba8cb153edf20fceb8845d7887bb98b765426a970e1e4e972083871585c",
+    "snapshot_sha256": "2b79448a9317bf385e1a66333ac70335b8105e741c2983c747e7d87e7b0c7ffc",
     "source_asof": "2026-12-24",
-    "reviewed_at_utc": "2026-12-24T23:04:07.426493+00:00"
+    "reviewed_at_utc": "2026-12-25T22:51:43.001587+00:00"
   },
   "priority_research": {
     "source_asof": "2026-12-24",
-    "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
+    "status": "BLOCKED_UNPROVEN_SOURCE_TIME",
     "dual_RSI_required": true,
     "dual_RSI": {
       "50": {
         "source_asof": "2026-12-24",
         "rsi_strictly_greater_than": 50,
-        "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
+        "status": "BLOCKED_UNPROVEN_SOURCE_TIME",
         "selected": 0,
         "records": [],
         "not_a_no_opportunity_conclusion": true
@@ -79,7 +93,7 @@
       "70": {
         "source_asof": "2026-12-24",
         "rsi_strictly_greater_than": 70,
-        "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
+        "status": "BLOCKED_UNPROVEN_SOURCE_TIME",
         "selected": 0,
         "records": [],
         "not_a_no_opportunity_conclusion": true
@@ -91,7 +105,7 @@
     "50": {
       "source_asof": "2026-12-24",
       "rsi_strictly_greater_than": 50,
-      "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
+      "status": "BLOCKED_UNPROVEN_SOURCE_TIME",
       "selected": 0,
       "records": [],
       "not_a_no_opportunity_conclusion": true
@@ -99,15 +113,15 @@
     "70": {
       "source_asof": "2026-12-24",
       "rsi_strictly_greater_than": 70,
-      "status": "BLOCKED_NO_NEW_REGISTERED_PAIR",
+      "status": "BLOCKED_UNPROVEN_SOURCE_TIME",
       "selected": 0,
       "records": [],
       "not_a_no_opportunity_conclusion": true
     }
   },
-  "history_errors": 201,
-  "history_usable": 2294,
-  "history_fresh_official_aligned": 7,
+  "history_errors": 913,
+  "history_usable": 2287,
+  "history_fresh_official_aligned": 2272,
   "universe_financial_coverage": {
     "source_asof": "2026-12-24",
     "information_cutoff_utc": "2026-12-24T16:30:00+00:00",
@@ -166,12 +180,12 @@
   "master_validation_complete": null,
   "three_source_sector_issuers": 20,
   "paired_rows_per_model": null,
-  "catalyst_documents": 25099,
+  "catalyst_documents": 25373,
   "verified_entries": 39068,
   "independently_verified_mature_outcomes": 0,
   "paired_registration_coverage_gate": {
-    "passed": false,
-    "current_rows": 3,
+    "passed": true,
+    "current_rows": 1581,
     "minimum_rows": 721,
     "reference_recent_rows": [
       1455,
@@ -179,9 +193,9 @@
       1131
     ],
     "reference_median_rows": 1442,
-    "status": "BLOCKED_COLLAPSED_CURRENT_COVERAGE"
+    "status": "PASS"
   },
-  "coverage_status": "DEGRADED_COLLAPSED_COVERAGE",
+  "coverage_status": "COVERAGE_GATE_PASSED",
   "price_scoring_fallback": {
     "status": "NO_TIMELY_PUBLIC_FALLBACK_SNAPSHOT",
     "attempted": 0,
@@ -203,8 +217,8 @@
   },
   "liquidity_research_scoring": {
     "below_25_lakh_outside_training_band": 0,
-    "standard_25_lakh_turnover": 3,
-    "original_provider_low_liquidity_blocked_without_timely_receipt": 4,
+    "standard_25_lakh_turnover": 1581,
+    "original_provider_low_liquidity_blocked_without_timely_receipt": 693,
     "original_training_and_frozen_forecasts_unchanged": true,
     "accuracy_approved": false
   },
@@ -212,28 +226,28 @@
   "remote_checkpoint_publication_confirmed": true,
   "archive_capacity_blocked": false,
   "storage_retention": {
-    "checked_at_utc": "2026-12-24T23:48:49.257912+00:00",
+    "checked_at_utc": "2026-12-25T23:34:33.932036+00:00",
     "mode": "WORKING_CORE_ONLY",
     "restart_caches_target": 1,
     "minimum_new_data_retention_days": 730,
     "target_archive_bytes": 1000000000,
-    "current_tree_stored_bytes": 767225320,
+    "current_tree_stored_bytes": 777444207,
     "current_tree_under_one_gb": true,
-    "provider_used_storage_bytes": 763553146,
+    "provider_used_storage_bytes": 773742555,
     "raw_originals_and_old_snapshots_retired": true,
     "working_values_and_frozen_forecasts_deleted": false,
     "deleted_paths": [
-      "v13/working_core/0c2d14331b49697a5212addd23a8e1f466912ae0a3687450bb378f5cd45cd21b.zip",
-      "v13/working_core/2cee800358d87a28aa7639f9b0b55ce97b0ad64e41e4eb5be8d5590414b84b66.zip",
-      "v13/working_core/5af808f1ce6c4cf23d94f8e6288d27e41617510a50967ad3ede59e7dc1d76ecf.zip",
-      "v13/state/snapshots/20261223T233553Z_ad3de76a1476.json",
-      "v13/state/snapshots/20261224T220000Z_54a41c4f78a0.json",
-      "v13/state/snapshots/20261224T225623Z_04c87a55cf84.json"
+      "v13/working_core/b63e35869b80ec7ea1efef470f83bc9fc3fb86115e972225c1663d1898e287a8.zip",
+      "v13/working_core/de565750db33e37eddf6fffadec13824f3f9dad05885dcda7bb0b0c442fdfea7.zip",
+      "v13/working_core/fd9a3f3dcfe07068be70d03aea55e3a4c6fd27ee8b945736920fcadbcb517ef2.zip",
+      "v13/state/snapshots/20261224T234647Z_c396ec6d2dde.json",
+      "v13/state/snapshots/20261225T214928Z_43510792447e.json",
+      "v13/state/snapshots/20261225T224355Z_38a607a7410d.json"
     ],
     "retired_lfs_objects_purged": 6,
-    "retired_lfs_bytes_purged": 2277046360,
+    "retired_lfs_bytes_purged": 2295278988,
     "fresh_restart_before_and_after_retirement_verified": true,
-    "current_manifest_sha256": "c396ec6d2dde926b7d1dc13b1f1d729d428a5ba537cd4da6695da6ec394d48f6",
+    "current_manifest_sha256": "74de71122157a8b06e7577a5938f9cb46cda28b6438b3da325f2222a7b526c79",
     "history_squashed": true,
     "storage_budget_warning": false
   }
